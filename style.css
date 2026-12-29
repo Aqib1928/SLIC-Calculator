@@ -562,3 +562,54 @@ input[readonly] {
 
 /* Hide the personal-detail rows for joint-life illustrations. */
 #i-dob-row[hidden],#i-age-row[hidden],#i-gender-row[hidden]{display:none!important}
+
+
+.pdf-export {
+    width: 210mm !important;
+    max-width: none !important;
+    padding: 13mm !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.pdf-export .report-grid,
+.pdf-export .report-lower,
+.pdf-export .protection-grid,
+.pdf-export .extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.pdf-export .benefit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.pdf-export .key-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+.pdf-export .benefits {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.pdf-export .table-wrap {
+    overflow: visible !important;
+}
+
+@media print {
+    .benefit-box,
+    .key-card,
+    .protection-grid,
+    .financial-list,
+    .benefits tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+}
+
+.disclosure {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #647789;
+}
