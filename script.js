@@ -466,10 +466,97 @@ $('print-report').addEventListener('click', printReport);
 function pdfFilename() { const c = current; const safe = c.name.normalize('NFKD').replace(/[^a-zA-Z0-9 ]/g, '').trim().replace(/\s+/g, '_').slice(0, 60) || 'Customer'; const date = new Date(); const stamp = [date.getDate(), date.getMonth() + 1, date.getFullYear()].map((v, i) => i === 2 ? v : String(v).padStart(2, '0')).join('-'); return `${safe}_${labels[c.term].replace(/\s*\/\s*/g, '-').replace(/\s+/g, '_')}_${stamp}.pdf` }
 let busy = false;
 async function createPdfBlob() {
-  if (!current) throw new Error('Calculate a premium first.'); fillIllustration();
-  if (typeof html2pdf === 'undefined') throw new Error('PDF library is unavailable. Connect to the internet and reload, or use Print → Save as PDF.');
-  const el = $('pdf-report'); const opts = { margin: 0, filename: pdfFilename(), image: { type: 'jpeg', quality: .98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'] } };
-  return await html2pdf().set(opts).from(el).outputPdf('blob');
+    if (!current) {
+        throw new Error('Calculate a premium first.');
+    }
+
+    if (typeof html2pdf === 'undefined') {
+        throw new Error('PDF library is unavailable.');
+    }
+
+    fillIllustration();
+
+    const el = $('pdf-report');
+    el.classList.add('pdf-export');
+
+    try {
+        const opts = {
+            margin: 0,
+            filename: pdfFilename(),
+
+            image: {
+                type: 'jpeg',
+                quality: 0.98
+            },
+
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                windowWidth: 1200,
+                scrollX: 0,
+                scrollY: 0
+            },
+
+            jsPDF: {
+                unit: 'mm',
+                format: 'a4',
+                orientation: 'portrait'
+            },
+
+            pagebreak: {
+                mode: []
+            }
+        };
+
+        const worker = html2pdf()
+            .set(opts)
+            .from(el);
+
+        const canvas = await worker
+            .toCanvas()
+            .get('canvas');
+
+        const pdf = await worker
+            .toPdf()
+            .get('pdf');
+
+        pdf.addPage('a4', 'portrait');
+
+        while (pdf.getNumberOfPages() > 1) {
+            pdf.deletePage(1);
+        }
+
+        pdf.setPage(1);
+
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const margin = 5;
+
+        const ratio = Math.min(
+            (pageWidth - margin * 2) / canvas.width,
+            (pageHeight - margin * 2) / canvas.height
+        );
+
+        const imgWidth = canvas.width * ratio;
+        const imgHeight = canvas.height * ratio;
+
+        const x = (pageWidth - imgWidth) / 2;
+
+        pdf.addImage(
+            canvas.toDataURL('image/jpeg', 0.98),
+            'JPEG',
+            x,
+            margin,
+            imgWidth,
+            imgHeight
+        );
+
+        return pdf.output('blob');
+
+    } finally {
+        el.classList.remove('pdf-export');
+    }
 }
 async function withPdf(action) { if (busy) return; busy = true; const status = $('pdf-status'); status.textContent = 'Preparing your PDF…'; try { await action(); status.textContent = 'PDF ready.' } catch (e) { status.textContent = e.message || 'PDF generation failed.' } finally { busy = false } }
 function downloadBlob(blob, filename) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000) }
