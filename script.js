@@ -446,7 +446,8 @@ function fillIllustration() {
   }
 
   // User-requested illustrative 5x maturity for 03/20 and Jeevan Saathi 19 only; not a guaranteed insurer benefit.
-  const hasMaturity = c.term === '03_20' || c.term === 'JEEVAN_19'; const maturity = hasMaturity ? c.sum * 5 : null;
+  const hasMaturity = true;
+const maturity = c.sum * 5;
   $('b-maturity').textContent = hasMaturity ? money(maturity) : 'Pending verification'; $('f-maturity').textContent = hasMaturity ? money(maturity) : 'Pending verification';
   const body = $('payment-rows'); body.replaceChildren();
   for (let start = 1; start <= c.years; start += 5) {
