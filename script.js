@@ -1,5 +1,9 @@
 "use strict";
 
+/* ==================================
+   POLICY PREMIUM RATES
+================================== */
+
 const rateData = {
   20: { "03_20": 47.73, "03_15": 64.44, "03_10": 99.04, "81_20": 106.03, PLATINUM_91: 279.48 },
   21: { "03_20": 47.77, "03_15": 64.47, "03_10": 99.07, "81_20": 106.07, PLATINUM_91: 279.51 },
@@ -45,9 +49,9 @@ const rateData = {
 };
 
 
-/* =========================
+/* ==================================
    JEEVAN SAATHI RATES
-========================= */
+================================== */
 
 const jeevanRates = {
   20: 52.35,
@@ -100,9 +104,9 @@ function get19Diff(gap) {
 }
 
 
-/* =========================
+/* ==================================
    POLICY PLANS
-========================= */
+================================== */
 
 const labels = {
   "03_10": "Endowment Plan 03/10",
@@ -132,9 +136,9 @@ const money = (n) =>
   });
 
 
-/* =========================
+/* ==================================
    AGE CALCULATION
-========================= */
+================================== */
 
 function ageNearestBirthday(d, now) {
   let years = now.getFullYear() - d.getFullYear();
@@ -162,6 +166,7 @@ function ageNearestBirthday(d, now) {
   );
 
   let six = new Date(last);
+
   six.setMonth(six.getMonth() + 6);
 
   return years + (
@@ -172,7 +177,9 @@ function ageNearestBirthday(d, now) {
 function getAge() {
   if (!$("dob").value) return null;
 
-  const p = $("dob").value.split("-").map(Number);
+  const p = $("dob").value
+    .split("-")
+    .map(Number);
 
   const d = new Date(
     p[0],
@@ -231,21 +238,25 @@ function updateAge() {
   const age = getAge();
 
   $("age").value =
-    age === null ? "" : age + " Years";
+    age === null
+      ? ""
+      : age + " Years";
 }
 
 
-/* =========================
+/* ==================================
    JOINT LIFE FIELDS
-========================= */
+================================== */
 
 function updateJointAges() {
+
   const fields = [
     ["husband-dob", "husband-age"],
     ["wife-dob", "wife-age"]
   ];
 
   for (const [dob, age] of fields) {
+
     const value = getDobAge(dob);
 
     const rateAge =
@@ -263,18 +274,17 @@ function updateJointAges() {
 }
 
 function updateJointFields() {
+
   const joint =
     $("term").value === "JEEVAN_19";
 
   $("joint-life-fields").hidden = !joint;
 
-  const fields = [
+  [
     "single-dob-field",
     "single-age-field",
     "single-gender-field"
-  ];
-
-  fields.forEach(id => {
+  ].forEach(id => {
     $(id).hidden = joint;
   });
 
@@ -286,19 +296,29 @@ function updateJointFields() {
 }
 
 $("term").addEventListener("change", () => {
+
   updateJointFields();
+
   clear();
+
 });
 
 ["dob", "gender"].forEach(id => {
-  $(id).addEventListener("change", updateAge);
+
+  $(id).addEventListener(
+    "change",
+    updateAge
+  );
+
 });
 
 ["husband-dob", "wife-dob"].forEach(id => {
+
   $(id).addEventListener(
     "change",
     updateJointAges
   );
+
 });
 
 const now = new Date();
@@ -316,13 +336,14 @@ const todayString = [
 updateJointFields();
 
 
-/* =========================
+/* ==================================
    RESET CALCULATOR
-========================= */
+================================== */
 
 let current = null;
 
 function clear() {
+
   current = null;
 
   $("results").hidden = true;
@@ -331,15 +352,23 @@ function clear() {
 
   $("error").textContent = "";
   $("pdf-status").textContent = "";
+
 }
 
 $("calculator").addEventListener("reset", () => {
+
   setTimeout(() => {
+
     clear();
+
     updateAge();
+
     updateJointAges();
+
     updateJointFields();
+
   }, 0);
+
 });
 
 [
@@ -351,23 +380,30 @@ $("calculator").addEventListener("reset", () => {
   "husband-dob",
   "wife-dob"
 ].forEach(id => {
+
   $(id).addEventListener("input", () => {
+
     if (current) clear();
+
   });
+
 });
 
 
-/* =========================
+/* ==================================
    PREMIUM CALCULATION
-========================= */
+================================== */
 
 $("calculator").addEventListener("submit", e => {
+
   e.preventDefault();
 
   clear();
 
   const name = $("name").value.trim();
+
   const term = $("term").value;
+
   const sum = Number($("sum").value);
 
   if (
@@ -378,6 +414,7 @@ $("calculator").addEventListener("submit", e => {
     sum <= 0 ||
     sum > 1000000000
   ) {
+
     $("error").textContent =
       "Please complete all fields with valid values.";
 
@@ -390,14 +427,20 @@ $("calculator").addEventListener("submit", e => {
   let gender;
   let joint = null;
 
+
+  /* JEEVAN SAATHI CALCULATION */
+
   if (term === "JEEVAN_19") {
+
     const maleAge = getDobAge("husband-dob");
+
     const femaleAge = getDobAge("wife-dob");
 
     if (
       maleAge === null ||
       femaleAge === null
     ) {
+
       $("error").textContent =
         "Enter valid dates of birth for both male and female.";
 
@@ -413,6 +456,7 @@ $("calculator").addEventListener("submit", e => {
     const diff = get19Diff(gap);
 
     if (diff === null) {
+
       $("error").textContent =
         "Age difference is outside the supplied 19 DIFF table (0–33 years).";
 
@@ -427,6 +471,7 @@ $("calculator").addEventListener("submit", e => {
     rate = jeevanRates[age];
 
     if (typeof rate !== "number") {
+
       $("error").textContent =
         "19/20 rate is unavailable for adjusted age " +
         age +
@@ -436,6 +481,7 @@ $("calculator").addEventListener("submit", e => {
     }
 
     dob = $("husband-dob").value;
+
     gender = "Joint Life";
 
     joint = {
@@ -449,13 +495,19 @@ $("calculator").addEventListener("submit", e => {
       femaleDob: $("wife-dob").value
     };
 
+
+  /* SINGLE LIFE CALCULATION */
+
   } else {
 
     dob = $("dob").value;
+
     gender = $("gender").value;
+
     age = getAge();
 
     if (!dob || !gender || age === null) {
+
       $("error").textContent =
         "Please complete all fields with valid values.";
 
@@ -468,12 +520,17 @@ $("calculator").addEventListener("submit", e => {
       typeof rate !== "number" ||
       !Number.isFinite(rate)
     ) {
+
       $("error").textContent =
         "No rate available for this age and plan.";
 
       return;
     }
+
   }
+
+
+  /* ANNUAL PREMIUM */
 
   const adjustedRate =
     rate + 1.25 - (sum > 300000 ? 0.50 : 0);
@@ -495,32 +552,45 @@ $("calculator").addEventListener("submit", e => {
   };
 
   $("r-name").textContent = name;
+
   $("r-age").textContent = age + " Years";
+
   $("r-term").textContent = labels[term];
+
   $("r-sum").textContent = money(sum);
+
   $("r-premium").textContent = money(premium);
 
   $("empty").hidden = true;
+
   $("results").hidden = false;
+
 });
 
 
-/* =========================
+/* ==================================
    POLICY ILLUSTRATION
-========================= */
+================================== */
 
 function fillIllustration() {
+
   if (!current) return;
 
   const c = current;
 
-  // Illustrative maturity: 5x for ALL plans.
-  // This is not a guaranteed insurer benefit.
+
+  /* MATURITY FOR ALL POLICY PLANS */
 
   const maturity = c.sum * 5;
-  const totalPremium = c.premium * c.years;
+
+  const totalPremium =
+    c.premium * c.years;
+
+
+  /* REPORT INFORMATION */
 
   const values = {
+
     "i-name": c.name,
 
     "i-date": new Date()
@@ -560,10 +630,13 @@ function fillIllustration() {
 
     "accidental-cover":
       money(c.sum * 2) + " + Bonus"
+
   };
 
   Object.entries(values).forEach(([id, value]) => {
+
     $(id).textContent = value;
+
   });
 
   [
@@ -571,13 +644,19 @@ function fillIllustration() {
     "i-age-row",
     "i-gender-row"
   ].forEach(id => {
+
     $(id).hidden = !!c.joint;
+
   });
 
   $("i-plan").textContent =
     labels[c.term] + " PLAN";
 
+
+  /* JOINT LIFE REPORT */
+
   if (c.joint) {
+
     $("i-dob").textContent =
       "Male: " +
       c.joint.maleDob.split("-").reverse().join("/") +
@@ -592,10 +671,11 @@ function fillIllustration() {
     $("i-gender").textContent =
       "Joint Life (19 DIFF: " +
       c.joint.diff + ")";
+
   }
 
 
-  /* PAYMENT TABLE */
+  /* YEAR-WISE PAYMENT TABLE */
 
   const body = $("payment-rows");
 
@@ -606,6 +686,7 @@ function fillIllustration() {
     start <= c.years;
     start += 5
   ) {
+
     const end = Math.min(
       start + 4,
       c.years
@@ -616,22 +697,31 @@ function fillIllustration() {
     const tr = document.createElement("tr");
 
     const rowData = [
+
       start + "–" + end,
+
       money(c.premium),
+
       money(c.premium * period),
+
       money(c.sum) + " + Bonus",
+
       money(c.sum * 2) + " + Bonus"
+
     ];
 
     rowData.forEach(value => {
+
       const td = document.createElement("td");
 
       td.textContent = value;
 
       tr.appendChild(td);
+
     });
 
     body.appendChild(tr);
+
   }
 
 
@@ -642,14 +732,21 @@ function fillIllustration() {
   journey.replaceChildren();
 
   const milestones = [
+
     1,
+
     ...Array.from(
+
       { length: Math.ceil(c.years / 5) },
+
       (_, i) => Math.min((i + 1) * 5, c.years)
+
     )
+
   ];
 
   [...new Set(milestones)].forEach(year => {
+
     const el = document.createElement("div");
 
     el.className = "journey-step";
@@ -668,15 +765,20 @@ function fillIllustration() {
     el.append(n, label);
 
     journey.append(el);
+
   });
 
 
-  /* GROWTH CHART */
+  /* ILLUSTRATIVE GROWTH CHART */
 
   const max = Math.max(
+
     totalPremium,
+
     maturity,
+
     1
+
   );
 
   $("growth-premiums").style.height =
@@ -693,7 +795,9 @@ function fillIllustration() {
   const report = $("pdf-report");
 
   if (!report.querySelector(".disclosure")) {
-    const disclosure = document.createElement("div");
+
+    const disclosure =
+      document.createElement("div");
 
     disclosure.className = "disclosure";
 
@@ -703,48 +807,60 @@ function fillIllustration() {
       "This is not a guaranteed benefit.";
 
     report.appendChild(disclosure);
+
   }
 
   $("illustration").hidden = false;
+
 }
 
 
-/* =========================
-   GENERATE ILLUSTRATION
-========================= */
+/* ==================================
+   GENERATE POLICY ILLUSTRATION
+================================== */
 
 $("generate").addEventListener("click", () => {
+
   fillIllustration();
 
   $("illustration").scrollIntoView({
+
     behavior: "smooth"
+
   });
+
 });
 
 
-/* =========================
+/* ==================================
    PRINT REPORT
-========================= */
+================================== */
 
 function printReport() {
+
   if (!current) return;
 
   fillIllustration();
 
   window.print();
+
 }
 
 $("print-report").addEventListener(
+
   "click",
+
   printReport
+
 );
 
 
-/* =========================
+/* ==================================
    PDF FILENAME
-========================= */
+================================== */
 
 function pdfFilename() {
+
   const c = current;
 
   const safe = c.name
@@ -757,15 +873,23 @@ function pdfFilename() {
   const date = new Date();
 
   const stamp = [
+
     date.getDate(),
+
     date.getMonth() + 1,
+
     date.getFullYear()
+
   ]
+
     .map((v, i) =>
+
       i === 2
         ? v
         : String(v).padStart(2, "0")
+
     )
+
     .join("-");
 
   const plan = labels[c.term]
@@ -773,123 +897,279 @@ function pdfFilename() {
     .replace(/\s+/g, "_");
 
   return `${safe}_${plan}_${stamp}.pdf`;
+
 }
 
 
-/* =========================
-   SINGLE PAGE PDF EXPORT
-========================= */
+/* ==================================
+   FIXED A4 PDF GENERATION
+================================== */
 
 let busy = false;
 
 async function createPdfBlob() {
+
   if (!current) {
+
     throw new Error(
       "Calculate a premium first."
     );
+
   }
 
-  if (typeof html2pdf === "undefined") {
+  if (
+
+    typeof html2canvas === "undefined" ||
+
+    typeof window.jspdf === "undefined"
+
+  ) {
+
     throw new Error(
-      "PDF library is unavailable."
+      "PDF libraries are unavailable. Check index.html."
     );
+
   }
 
   fillIllustration();
 
-  const el = $("pdf-report");
 
-  el.classList.add("pdf-export");
+  /* CREATE SEPARATE PDF CAPTURE AREA */
+
+  const stage = document.createElement("div");
+
+  stage.className = "pdf-capture-stage";
+
+  const original = $("pdf-report");
+
+  const clone = original.cloneNode(true);
+
+  clone.removeAttribute("id");
+
+  clone.classList.add("pdf-export");
+
+
+  /* DYNAMIC POLICY HEADER */
+
+  const planHeader = clone.querySelector(
+    ".report-header-right"
+  );
+
+  if (planHeader) {
+
+    planHeader.textContent =
+      labels[current.term];
+
+  }
+
+  stage.appendChild(clone);
+
+  document.body.appendChild(stage);
 
   try {
-    const opts = {
-      margin: 0,
 
-      filename: pdfFilename(),
 
-      image: {
-        type: "jpeg",
-        quality: 0.98
-      },
+    /* WAIT FOR FONTS */
 
-      html2canvas: {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        windowWidth: 1200,
-        scrollX: 0,
-        scrollY: 0
-      },
+    if (
+      document.fonts &&
+      document.fonts.ready
+    ) {
 
-      jsPDF: {
-        unit: "mm",
-        format: "a4",
-        orientation: "portrait"
-      },
+      await document.fonts.ready;
 
-      pagebreak: {
-        mode: []
-      }
-    };
-
-    const worker = html2pdf()
-      .set(opts)
-      .from(el);
-
-    const canvas = await worker
-      .toCanvas()
-      .get("canvas");
-
-    const pdf = await worker
-      .toPdf()
-      .get("pdf");
-
-    pdf.addPage("a4", "portrait");
-
-    while (pdf.getNumberOfPages() > 1) {
-      pdf.deletePage(1);
     }
 
-    pdf.setPage(1);
 
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const margin = 5;
+    /* WAIT FOR IMAGES */
 
-    const ratio = Math.min(
-      (pageWidth - margin * 2) / canvas.width,
-      (pageHeight - margin * 2) / canvas.height
+    const images = Array.from(
+      clone.querySelectorAll("img")
     );
 
-    const imgWidth = canvas.width * ratio;
-    const imgHeight = canvas.height * ratio;
+    await Promise.all(
 
-    const x = (pageWidth - imgWidth) / 2;
+      images.map(img => {
+
+        if (typeof img.decode !== "function") {
+
+          return Promise.resolve();
+
+        }
+
+        return img.decode().catch(() => {});
+
+      })
+
+    );
+
+
+    /* WAIT FOR LAYOUT */
+
+    await new Promise(resolve => {
+
+      requestAnimationFrame(() => {
+
+        requestAnimationFrame(resolve);
+
+      });
+
+    });
+
+
+    /* GET COMPLETE REPORT DIMENSIONS */
+
+    const captureWidth = Math.ceil(
+
+      clone.getBoundingClientRect().width
+
+    );
+
+    const captureHeight = Math.ceil(
+
+      clone.scrollHeight
+
+    );
+
+
+    /* CAPTURE REPORT WITHOUT CLIPPING */
+
+    const canvas = await html2canvas(clone, {
+
+      scale: 2,
+
+      useCORS: true,
+
+      allowTaint: false,
+
+      backgroundColor: "#ffffff",
+
+      logging: false,
+
+      width: captureWidth,
+
+      height: captureHeight,
+
+      windowWidth: 1200,
+
+      windowHeight: Math.max(
+        captureHeight,
+        1200
+      ),
+
+      scrollX: 0,
+
+      scrollY: 0
+
+    });
+
+
+    /* CREATE CLEAN SINGLE PAGE PDF */
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF({
+
+      orientation: "portrait",
+
+      unit: "mm",
+
+      format: "a4",
+
+      compress: true
+
+    });
+
+    const pageWidth =
+      pdf.internal.pageSize.getWidth();
+
+    const pageHeight =
+      pdf.internal.pageSize.getHeight();
+
+    const margin = 7;
+
+    const availableWidth =
+      pageWidth - margin * 2;
+
+    const availableHeight =
+      pageHeight - margin * 2;
+
+
+    /* FIT FULL REPORT ON A4 */
+
+    const ratio = Math.min(
+
+      availableWidth / canvas.width,
+
+      availableHeight / canvas.height
+
+    );
+
+    const imageWidth =
+      canvas.width * ratio;
+
+    const imageHeight =
+      canvas.height * ratio;
+
+
+    /* CENTER REPORT */
+
+    const x =
+      (pageWidth - imageWidth) / 2;
+
+    const y = margin;
+
+
+    /* ADD FULL IMAGE TO PDF */
+
+    const imageData = canvas.toDataURL(
+
+      "image/jpeg",
+
+      0.98
+
+    );
 
     pdf.addImage(
-      canvas.toDataURL("image/jpeg", 0.98),
+
+      imageData,
+
       "JPEG",
+
       x,
-      margin,
-      imgWidth,
-      imgHeight
+
+      y,
+
+      imageWidth,
+
+      imageHeight,
+
+      undefined,
+
+      "FAST"
+
     );
 
     return pdf.output("blob");
 
   } finally {
 
-    el.classList.remove("pdf-export");
+
+    /* REMOVE TEMPORARY CAPTURE AREA */
+
+    stage.remove();
 
   }
+
 }
 
 
-/* =========================
+/* ==================================
    PDF PROCESSING STATUS
-========================= */
+================================== */
 
 async function withPdf(action) {
+
   if (busy) return;
 
   busy = true;
@@ -900,6 +1180,7 @@ async function withPdf(action) {
     "Preparing your PDF...";
 
   try {
+
     await action();
 
     status.textContent = "PDF ready.";
@@ -914,19 +1195,22 @@ async function withPdf(action) {
     busy = false;
 
   }
+
 }
 
 
-/* =========================
+/* ==================================
    DOWNLOAD PDF
-========================= */
+================================== */
 
 function downloadBlob(blob, filename) {
+
   const url = URL.createObjectURL(blob);
 
   const a = document.createElement("a");
 
   a.href = url;
+
   a.download = filename;
 
   document.body.append(a);
@@ -936,47 +1220,74 @@ function downloadBlob(blob, filename) {
   a.remove();
 
   setTimeout(() => {
+
     URL.revokeObjectURL(url);
+
   }, 15000);
+
 }
 
 async function downloadPdf() {
+
   await withPdf(async () => {
+
     const blob = await createPdfBlob();
 
     downloadBlob(
+
       blob,
+
       pdfFilename()
+
     );
+
   });
+
 }
 
 
-/* =========================
+/* ==================================
    SHARE PDF
-========================= */
+================================== */
 
 async function sharePdf() {
+
   await withPdf(async () => {
+
     const blob = await createPdfBlob();
 
     const file = new File(
+
       [blob],
+
       pdfFilename(),
+
       {
         type: "application/pdf"
       }
+
     );
 
     if (
+
       navigator.share &&
+
       navigator.canShare &&
-      navigator.canShare({ files: [file] })
+
+      navigator.canShare({
+        files: [file]
+      })
+
     ) {
+
       try {
+
         await navigator.share({
+
           files: [file],
+
           title: "Policy Benefit Illustration"
+
         });
 
         return;
@@ -984,37 +1295,55 @@ async function sharePdf() {
       } catch (e) {
 
         if (e.name === "AbortError") {
+
           return;
+
         }
+
       }
+
     }
 
     downloadBlob(
+
       blob,
+
       pdfFilename()
+
     );
 
     $("pdf-status").textContent =
       "Direct sharing is unavailable. PDF downloaded instead.";
+
   });
+
 }
 
 
-/* =========================
+/* ==================================
    PDF BUTTON EVENTS
-========================= */
+================================== */
 
 $("download").addEventListener(
+
   "click",
+
   downloadPdf
+
 );
 
 $("download-report").addEventListener(
+
   "click",
+
   downloadPdf
+
 );
 
 $("share-report").addEventListener(
+
   "click",
+
   sharePdf
+
 );
