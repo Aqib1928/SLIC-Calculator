@@ -532,7 +532,7 @@ $("calculator").addEventListener("submit", e => {
 
   /* ANNUAL PREMIUM */
 
-  const additionalRate = term === "81_20" ? 2.68 : 1.25;
+  const additionalRate = term === "81_20" ? 2.78 : 1.25;
 
 const adjustedRate =
   rate + additionalRate - (sum > 300000 ? 0.50 : 0);
